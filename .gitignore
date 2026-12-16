@@ -1,0 +1,12 @@
+*.json
+*.csv
+*.xlsx
+*.xls
+*.tsv
+*.pdf
+*.env
+*.log
+*.zip
+node_modules/
+private/
+downloads/

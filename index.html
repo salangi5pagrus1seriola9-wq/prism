@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Prism | PRSD Venture Due Diligence</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6fa;
+      color: #17243d;
+      font:
+        14px/1.6 Arial,
+        "Hiragino Sans",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: #14223d;
+      color: white;
+    }
+    main,
+    .bar {
+      max-width: 1330px;
+      margin: auto;
+      padding: 0 4%;
+    }
+    .bar,
+    .row,
+    nav,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bar {
+      height: 66px;
+    }
+    .bar strong {
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+    .brand {
+      color: #b2c2dc;
+      border-left: 1px solid #445573;
+      padding-left: 16px;
+      letter-spacing: 1.5px;
+      font-size: 12px;
+    }
+    .actions {
+      margin-left: auto;
+      gap: 8px;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #dbe1ed;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #6485e2;
+    }
+    header button {
+      background: transparent;
+      border-color: #43516a;
+      font-size: 13px;
+    }
+    .primary {
+      background: #295cda;
+      border: 1px solid #295cda;
+      color: white;
+      font-weight: 600;
+    }
+    .row {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.5px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    small,
+    .muted,
+    footer {
+      font-size: 13px;
+      color: #66758d;
+    }
+    .title {
+      margin: 27px 0 16px;
+    }
+    .pill {
+      background: #e4ebfc;
+      color: #365cb8;
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      vertical-align: middle;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    nav {
+      gap: 28px;
+      border-bottom: 1px solid #d8deea;
+      margin-bottom: 20px;
+    }
+    nav button {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      padding: 10px 1px;
+      color: #64728b;
+      border-bottom: 3px solid transparent;
+    }
+    nav .on {
+      color: #2157ce;
+      border-color: #295cda;
+      font-weight: bold;
+    }
+    .grid,
+    .metrics {
+      display: grid;
+      grid-template-columns: 1.95fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    article,
+    details {
+      background: white;
+      border: 1px solid #dfe4ee;
+      border-radius: 12px;
+      padding: 21px;
+      min-width: 0;
+      box-shadow: 0 2px 3px #18356004;
+    }
+    .metrics article {
+      padding: 16px 20px;
+    }
+    .num {
+      font-size: 31px;
+      letter-spacing: -0.7px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .num span {
+      font-size: 15px;
+      margin-left: 5px;
+      letter-spacing: 0;
+    }
+    .green {
+      color: #00836d;
+    }
+    .red {
+      color: #b95122;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      flex-wrap: wrap;
+      margin: 13px 0;
+    }
+    .legend i {
+      display: inline-block;
+      width: 17px;
+      border-top: 3px solid;
+      margin: 0 5px 3px 0;
+    }
+    .plot {
+      height: 258px;
+      position: relative;
+    }
+    .issue {
+      padding: 15px 0;
+      border-bottom: 1px solid #e8ecf3;
+    }
+    .issue:last-child {
+      border: 0;
+      padding-bottom: 0;
+    }
+    .issue b {
+      font-size: 15px;
+    }
+    .issue p {
+      margin-top: 5px;
+      color: #53627a;
+      font-size: 13px;
+    }
+    .index {
+      color: #2e5ed0;
+      font-weight: bold;
+      margin-right: 9px;
+      font-size: 12px;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      margin-top: 15px;
+    }
+    th,
+    td {
+      text-align: right;
+      padding: 11px 12px;
+      border-bottom: 1px solid #e4e8f0;
+    }
+    th {
+      background: #f5f7fb;
+      font-size: 13px;
+      color: #52627b;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    tr.sel {
+      background: #edf3ff;
+      color: #174dbd;
+      font-weight: bold;
+    }
+    details,
+    footer,
+    section > article {
+      margin: 18px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    details p {
+      margin: 10px 0;
+    }
+    textarea,
+    input {
+      width: 100%;
+      cursor: text;
+      padding: 8px;
+    }
+    textarea {
+      margin-top: 12px;
+      min-height: 95px;
+    }
+    dialog {
+      color: inherit;
+      width: min(690px, 95vw);
+      border: none;
+      border-radius: 14px;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #101d3666;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+    }
+    label {
+      font-size: 13px;
+      color: #53627a;
+    }
+    input {
+      display: block;
+      margin-top: 4px;
+      color: #14223d;
+      font-size: 16px;
+    }
+    h3 {
+      grid-column: 1/-1;
+      margin: 10px 0 0;
+      font-size: 15px;
+    }
+    .buttons {
+      position: sticky;
+      bottom: -24px;
+      background: white;
+      padding: 16px 0 20px;
+    }
+    footer {
+      padding-bottom: 24px;
+    }
+    .wide {
+      grid-column: 1/-1;
+    }
+    .plain {
+      padding: 4px 8px;
+      border: none;
+      color: #2759c6;
+    }
+    .alert {
+      background: #fff3e4;
+      padding: 12px;
+      margin-top: 14px;
+      color: #9b4d11;
+      border-radius: 6px;
+    }
+    @media (max-width: 900px) {
+      .grid,
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .brand {
+        display: none;
+      }
+    }
+    @media (max-width: 600px) {
+      .metrics article,
+      article {
+        padding: 13px;
+      }
+      .num {
+        font-size: 24px;
+      }
+      .num span,
+      small,
+      .muted {
+        font-size: 12px;
+      }
+      nav {
+        gap: 0;
+        justify-content: space-between;
+      }
+      nav button {
+        font-size: 13px;
+      }
+      .bar {
+        gap: 6px;
+      }
+      .bar strong {
+        font-size: 18px;
+      }
+      button,
+      select {
+        padding: 7px 10px;
+      }
+      .title {
+        margin-top: 18px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      .fields {
+        grid-template-columns: 1fr;
+      }
+      .plot {
+        height: 220px;
+      }
+      .legend {
+        gap: 8px;
+      }
+      dialog {
+        padding: 16px;
+      }
+      .buttons {
+        bottom: -16px;
+      }
+      .actions {
+        gap: 5px;
+      }
+    }
+    nav{overflow-x:auto;white-space:nowrap;justify-content:flex-start;gap:clamp(15px,3vw,32px)}
+    .fb{display:grid;grid-template-columns:145px 1fr 100px;align-items:center;gap:12px;min-width:520px;padding:7px 0}
+    .fb strong{text-align:right}.track{position:relative;height:48px;background:repeating-linear-gradient(90deg,#e6eaf2 0 1px,transparent 1px 25%);border-right:1px solid #e6eaf2}
+    .band,.mid,.ask{position:absolute}.band{height:18px;top:15px;border-radius:4px}.mid{height:28px;width:4px;background:#162b4a;top:10px;transform:translateX(-2px);border-radius:4px}.ask{height:100%;border-left:2px dashed #db7237}
+    .axis{display:flex;justify-content:space-between;font-size:12px;color:#62728b}
+    .vform{width:min(850px,96vw)}.vform input{min-width:68px}.vform th,.vform td{padding:5px}.vform h3{margin-top:18px}
+    .vform .fields{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+    .vform .buttons{z-index:2}.heat td{font-weight:500}.heat td.active{outline:2px solid #2758c8;outline-offset:-2px;font-weight:700}
+    #view .num{overflow-wrap:anywhere}#scenario[hidden]{display:none}
+    [hidden]{display:none!important}
+    #steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:22px 0 16px;padding:5px;background:#e6ebf4;border-radius:10px}
+    #steps button{border:0;background:transparent;white-space:nowrap;color:#455575}
+    #steps .active{color:#1948b3;background:white;font-weight:bold;box-shadow:0 1px 4px #25375820}
+    #steps b{margin-right:9px;font-size:12px;color:#6a80aa}
+    #status{color:#596b88;font-size:12px;margin-bottom:14px}
+    #work p{margin:7px 0 12px;color:#51627b}
+    #work article{margin:14px 0}#work h1{font-size:24px}
+    .caseRow{padding:18px 3px;border-bottom:1px solid #e0e6f1}
+    .caseRow:last-child{border:none}
+    .caseRow strong{font-size:17px}.caseRow>div{min-width:0;overflow-wrap:anywhere}
+    .tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tiles article{display:flex;flex-direction:column;align-items:start}
+    .tiles article button{margin-top:auto}
+    .soft{background:#edf3ff;border-left:3px solid #376bd6;padding:13px 16px;border-radius:4px;margin:14px 0}
+    #work label{display:block;font-weight:600;margin-top:9px}#work textarea{margin-top:4px;font-weight:400}
+    #work select{max-width:100%}#work{overflow-wrap:anywhere}
+    @media(max-width:680px){#steps b{display:block;margin:0}#steps button{padding:6px 1px;font-size:12px}#steps{gap:0}.tiles{grid-template-columns:1fr;gap:0}.actions button{font-size:12px}#work h1{font-size:21px}}
+    #steps{overflow-x:auto}
+    #steps button{min-width:0}
+    #tabs button{flex:none}
+    .fb{grid-template-columns:172px 1fr 104px;min-width:570px}
+    .metrics article{overflow-wrap:normal}
+    .metrics .num{line-height:1.3;margin:6px 0}
+    .title>div{min-width:0;overflow-wrap:anywhere}
+    @media(max-width:760px){#steps button{white-space:normal;line-height:1.3;padding:7px 2px}#steps b{display:block;margin:0}#steps{grid-template-columns:1fr 1fr 1.12fr 1fr 1.25fr}.bar .actions button{padding-inline:8px}#work .row>div{max-width:100%}.title .row{gap:6px}.title .row>*{font-size:13px}}
+    @media(max-width:370px){.bar svg{display:none}.bar .actions button{padding:7px 5px}#steps{grid-template-columns:repeat(5,minmax(64px,1fr))}}
+  </style>
+  <header>
+    <div class="bar">
+      <svg width="30" height="30" viewBox="0 0 30 30">
+        <path fill="#78a3ff" d="M1 28V16L8 9V28ZM11 28V11L18 4V28Z" />
+        <path fill="white" d="M21 28V7L28 0V28Z" /></svg
+      ><strong>Prism</strong><span class="brand">PRSD · VENTURE DUE DILIGENCE</span>
+      <div class="actions">
+        <button onclick="fileInput.click()">Import</button
+        ><button onclick="saveBook()">↓ Save ledger</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="steps"></div><div id="status"></div>
+    <section id="work"></section>
+    <div id="analysis">
+    <div class="row title">
+      <div>
+        <h1>
+          <span id="company"></span> <span class="pill" id="stage"></span>
+        </h1>
+        <div class="muted" id="meta"></div>
+      </div>
+      <div class="row">
+        <select aria-label="Scenario" id="scenario" onchange="render()">
+          <option value="0">Base case</option>
+          <option value="-1">Downside</option>
+          <option value="1">Upside</option></select
+        ><button class="primary" onclick="edit()">Edit assumptions</button>
+      </div>
+    </div>
+    <nav id="tabs"></nav>
+    <section id="view"></section>
+    <details>
+      <summary>Methodology and limitations</summary>
+      <p>
+        All amounts are in millions of yen (JPY m). Addressable market equals the number of potential customers times
+        the annual price per customer. Existing contracts renew. Monthly additions start one month after the milestone and stop at market capacity. Fractions represent expected customer counts.
+      </p>
+      <p>
+        Opening cash = cash on hand + total round size. Monthly revenue = customers × annual price ÷
+        12. Closing cash = opening cash + revenue × gross margin − fixed costs −
+        one-time milestone cost in the milestone month. Negative balances represent funding gaps, not assured access to financing. The model excludes working capital changes, taxes, borrowing and future rounds.
+      </p>
+      <p>
+        The downside case delays the milestone by the specified number of months and halves customer additions. The upside case brings it forward by the same period (no earlier than month 1) and increases additions by 50%. Exit assumptions stay constant.
+      </p>
+      <p>
+        Exit ownership = ticket size ÷ (pre-money equity value + total round size) × (1 −
+        cumulative dilution). MOIC = exit equity value × exit ownership ÷
+        ticket size. Annualized returns assume one investment and one exit. Liquidation preferences, follow-on checks and fees are excluded.
+      </p>
+    </details>
+    </div>
+    <article id="notes">
+      <h2>Research notes and deal breakers</h2>
+      <textarea
+        id="memo"
+        placeholder="Record verified facts, sources, dates and what would invalidate the investment thesis."
+      ></textarea>
+    </article>
+    <footer>
+      Before closing, select Save ledger to download all deals and versions as JSON. Use Import to resume. No data is sent externally or synced automatically.
+    </footer>
+  </main>
+  <input hidden type="file" id="fileInput" accept=".json" />
+  <dialog id="editor">
+    <form id="form">
+      <div class="row">
+        <h2>Edit deal assumptions</h2>
+        <button type="button" onclick="editor.close()">Close</button>
+      </div>
+      <p class="muted">Amounts in JPY m (1 = ¥1 million).</p>
+      <div id="fields" class="fields"></div>
+      <div class="row buttons">
+        <small>Distinguish estimates from actuals in the source field.</small
+        ><button class="primary">Apply changes</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="chart.js"></script>
+  <script src="model.js"></script>
+  <dialog class="vform" id="valuationDialog"></dialog>
+  <script src="returns.js"></script>
+  <script src="gates.js"></script>
+  <script src="valuation.js"></script>
+  <script src="weights.js"></script>
+  <script src="diff.js"></script>
+  <script src="app.js"></script>
+  <script src="legacy.js"></script>
+  <script src="workflow.js"></script>
+</html>
