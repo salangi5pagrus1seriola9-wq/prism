@@ -10,7 +10,8 @@ function upgradeWorkbook(data) {
   });
   const decisions=new Map([["試算","Estimate"],["投資承認","Approve"],["条件付き承認","Approve with conditions"],["追加調査","Further diligence"],["保留","Hold"],["見送り","Pass"]]);
   for(const x of data.book??[data]){
-    if(x.valuation)x.valuation={...blankMix,...gateBlank,...x.valuation};
+    if(x.valuation)x.valuation={...valBlank(),...x.valuation};
+    for(const h of x.history??[])if(h.valuation&&Object.keys(h.valuation).length)h.valuation={...valBlank(),...h.valuation};
     if(x.sample===true){
       for(const record of [x,...(x.history??[])]){
         const defaults={stage:"シード",sector:"医療機器・病院向けモニタリング",event:"量産開始",source:"架空の案件・全数値は仮定"};

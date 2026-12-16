@@ -1,4 +1,5 @@
 const blankMix=Object.fromEntries(methods.map((_,i)=>['wt'+i,0]));
+const valBlank=()=>({...blankMix,...gateBlank,...scBlank,...evBlank});
 function gatesUnset(v){return Object.keys(gateBlank).every(k=>v[k]===gateBlank[k])}
 function weighted(values,v){
   if(!methods.some((_,i)=>v['wt'+i]>0))return null;
@@ -8,6 +9,7 @@ function weightPanel(gs){
  const blend=weighted(gs.map(g=>g.base),valuation);
  return '<article><div class="row"><div><h2>Weighted pre-money valuation</h2><div class="num">'+(blend===null?'Not set':f(blend)+'<span>JPY m</span>')+'</div><small>'+(blend===null?'Assign weights to the methods you use.':fmt(Math.abs(blend-a.pre))+(blend<a.pre?' below':blend>a.pre?' above':' difference from')+' proposed valuation')+'</small></div><div class="row"><button onclick="editVal(true)">Edit stages</button><button class="primary" onclick="editWeights()">Edit weights</button></div></div>'+
  (gatesUnset(valuation)?'<p class="alert">Stages not configured. The Stage-gated DCF row shows net cash only. Edit stages before assigning it a weight.</p>':'')+
+ (scUnset(valuation)?'<p class="alert">Scenarios not configured. The Scenario-weighted VC row shows the negative round size only. Edit scenarios before assigning it a weight.</p>':'')+
  (blend===null?'':'<div style="display:flex;height:9px;border-radius:4px;overflow:hidden;margin:16px 0 10px">'+methods.map((t,i)=>'<span style="background:'+palette[i]+';width:'+valuation['wt'+i]+'%"></span>').join('')+'</div><div class="legend">'+methods.map((t,i)=>'<span><i style="border-color:'+palette[i]+'"></i>'+t+' <b>'+f(valuation['wt'+i])+'%</b></span>').join('')+'</div>')+
  '<small>Weights reflect confidence in each method, not development success rates. Use 0% to exclude a method.</small></article>'
 }
@@ -24,9 +26,10 @@ function editWeights(){
   const mix=Object.fromEntries(ws.map((n,i)=>['wt'+i,n]))
   $('previewW').textContent=valid?'Weighted pre-money: '+fmt(weighted(bases,mix)):'Enter weights from 0% to 100% that add up to 100%.'
   if(ws[4]>0&&gatesUnset(valuation)){$('previewW').textContent='Edit stages first, or assign 0% to Stage-gated DCF.';$('applyW').disabled=true;return null}
+  if(ws[5]>0&&scUnset(valuation)){$('previewW').textContent='Edit scenarios first, or assign 0% to Scenario-weighted VC.';$('applyW').disabled=true;return null}
   return valid?mix:null
  }
- $('even').onclick=()=>{inputs.forEach(el=>el.value=20);refresh()}
+ $('even').onclick=()=>{const n=inputs.length,base=Math.floor(100/n),extra=100-base*n;inputs.forEach((el,i)=>el.value=base+(i<extra?1:0));refresh()}
  const form=box.querySelector('form')
  form.oninput=refresh
  form.onsubmit=e=>{e.preventDefault();const mix=refresh();if(!mix)return;Object.assign(valuation,mix);changed();box.close();render()}

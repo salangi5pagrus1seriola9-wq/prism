@@ -31,7 +31,7 @@ window.compareUI = (() => {
       names[record.scenario + 1] ?? record.scenario,
     ]);
     add("a.", record.a, labels);
-    const captions = { basis: "Valuation sources",...gateLabels };
+    const captions = { basis: "Valuation sources",...gateLabels,...scLabels,...evKeys };
     methods.forEach((name,i)=>captions["wt"+i]=name+" weight (%)");
     for (const [group, groupLabels] of vGroups)
       for (const [key, label] of Object.entries(groupLabels))
@@ -39,7 +39,10 @@ window.compareUI = (() => {
     for (const [key, label] of Object.entries(series))
       for (const year of yrs)
         captions[key + year] = label + " · Year " + year;
-    add("v.", record.valuation, captions);
+    const valuationShown = { ...record.valuation };
+    for (const key of Object.keys(evKeys))
+      if (key in valuationShown) valuationShown[key] = evLevels[valuationShown[key]] ?? valuationShown[key];
+    add("v.", valuationShown, captions);
     fields.set("memo", ["Notes", record.memo]);
     return fields;
   }

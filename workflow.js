@@ -2,6 +2,8 @@ const emptyVal = () => ({
   ...Object.fromEntries(Object.keys(initialVal).map((k) => [k, 0])),
   wacc: 10,
   ...gateBlank,
+  ...scBlank,
+  ...evBlank,
   life: 1,
   basis: "",
 });
@@ -121,13 +123,24 @@ function snapshot() {
   };
   if (x.ready)
     methods.forEach((t, i) => {
+      if ((i === 4 && gatesUnset(valuation)) || (i === 5 && scUnset(valuation))) return;
       let g = gridFor(i);
       results[t] = g.base;
       results[t + " (low)"] = g.min;
       results[t + " (high)"] = g.max;
     });
   if(x.ready){
-    const blend=weighted(methods.map(t=>results[t]),valuation);
+    const ec=evCounts(valuation);
+    results["Evidence: confirmed drivers"]=ec[1];results["Evidence: estimated drivers (★)"]=ec[2];results["Evidence: assumed drivers (★★)"]=ec[3];
+    if(typeof runMonteCarlo==="function"){
+      const mc=runMonteCarlo(valuation,a);
+      if(mc){results["Monte Carlo median pre-money"]=mc.p50;results["Monte Carlo P(value ≥ proposed) (%)"]=mc.pAbove*100}
+    }
+    const sv=scUnset(valuation)?null:scenarioValues(valuation,a);
+    if(sv&&sv.breakEvenBull!=null)results["Bull probability needed to justify ask (%)"]=sv.breakEvenBull*100;
+  }
+  if(x.ready){
+    const blend=weighted(methods.map(t=>results[t]??0),valuation);
     if(blend!==null){results["Weighted pre-money"]=blend;results["Weighted minus proposed"]=blend-a.pre}
   }
   return structuredClone({
@@ -251,7 +264,7 @@ function inspect(x) {
     throw Error();
   for (const h of x.history) {
     validate(h.a);
-    if (h.ready) checkVal({...blankMix,...gateBlank,...h.valuation});
+    if (h.ready) checkVal({...valBlank(),...h.valuation});
     if (
       !h.results ||
       !h.valuation ||
@@ -356,7 +369,9 @@ function listUI() {
         );
       })
       .join("") +
-    '</article><div class="soft"><b>Getting started</b><br>Open a deal and select “Save estimate” under Inputs. After editing your assumptions, open History to compare versions. Finalizing an IC decision downloads the ledger for all deals.</div>'
+    '</article>' +
+    (typeof compareTable === "function" ? compareTable() : "") +
+    '<div class="soft"><b>Getting started</b><br>Open a deal and select “Save estimate” under Inputs. After editing your assumptions, open History to compare versions. Finalizing an IC decision downloads the ledger for all deals.</div>'
   );
 }
 function decisionUI(x) {
@@ -394,7 +409,10 @@ function decisionUI(x) {
     "</p><small>Business assumptions: " +
     esc(a.source) +
     "<br>Valuation basis: " +
-    (x.ready ? esc(valuation.basis) : "Not provided. All five valuation methods will be excluded.") +
+    (x.ready ? esc(valuation.basis) : "Not provided. All six valuation methods will be excluded.") +
+    (x.ready?'<br>Evidence quality: '+v["Evidence: confirmed drivers"]+' confirmed · '+v["Evidence: estimated drivers (★)"]+' estimated ★ · '+v["Evidence: assumed drivers (★★)"]+' assumed ★★. Which ★★ drivers can be documented before the next review?':'')+
+    (v["Bull probability needed to justify ask (%)"]!=null?'<br>Break-even: the proposed pre-money needs a Bull probability of '+f(v["Bull probability needed to justify ask (%)"])+'% (you assume '+f(valuation.scP3)+'%).':'')+
+    (v["Monte Carlo P(value ≥ proposed) (%)"]!=null?'<br>Monte Carlo: '+f(v["Monte Carlo P(value ≥ proposed) (%)"])+'% of simulated outcomes reach the proposed pre-money (median '+fmt(v["Monte Carlo median pre-money"])+').':'')+
     (v["Weighted pre-money"]!=null?'<br>Weighted pre-money: '+fmt(v["Weighted pre-money"])+' · Difference vs. proposed: '+fmt(v["Weighted minus proposed"])+'<br>'+methods.map((t,i)=>t+' '+f(valuation['wt'+i])+'%').join(' · '):'')+
     "</small></article>" +
     "<article><h2>Record as v" +

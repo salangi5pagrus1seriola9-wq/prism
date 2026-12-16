@@ -1,5 +1,5 @@
 const initialVal = {
-  ...gateDemo,wt0:20,wt1:20,wt2:20,wt3:20,wt4:20,
+  ...gateDemo,...scDemo,...evDemo,wt0:17,wt1:17,wt2:17,wt3:17,wt4:16,wt5:16,
   debt: 20,
   wacc: 16,
   g: 2,
@@ -48,9 +48,9 @@ const initialVal = {
 };
 let valuation = { ...initialVal },
   focusMethod = 0;
-const methods = ["Standard DCF", "rNPV-DCF", "LTV-adjusted DCF", "VC method (comps)", "Stage-gated DCF"],
+const methods = ["Standard DCF", "rNPV-DCF", "LTV-adjusted DCF", "VC method (comps)", "Stage-gated DCF", "Scenario-weighted VC"],
   yrs = [1, 2, 3, 4, 5],
-  palette = ["#3168d9", "#109b8b", "#8363c8", "#cb8938","#b65078"];
+  palette = ["#3168d9", "#109b8b", "#8363c8", "#cb8938","#b65078","#6b8a1f"];
 const vGroups = [
   [
     "Shared inputs and standard DCF",
@@ -92,7 +92,10 @@ const series = {
 };
 function checkVal(v) {
   checkGates(v);
+  checkScenarios(v);
+  checkEvidence(v);
   if(gatesUnset(v)&&v.wt4>0)throw Error("Set the Stage-gated DCF weight to 0% before clearing all stage inputs.");
+  if(scUnset(v)&&v.wt5>0)throw Error("Set the Scenario-weighted VC weight to 0% before clearing the scenario probabilities.");
   const ws=methods.map((_,i)=>v['wt'+i]),sum=ws.reduce((a,b)=>a+b,0);
   if(ws.some(w=>!Number.isFinite(w)||w<0||w>100)||(sum!==0&&Math.abs(sum-100)>1e-7))throw Error("Weights must total 100% or be unset.");
   for (const k of Object.keys(initialVal)) {
@@ -101,6 +104,7 @@ function checkVal(v) {
         throw Error("Enter up to 1,000 characters in the valuation notes.");
       continue;
     }
+    if (scTextKeys.includes(k)) continue;
     let n = v[k];
     if (
       !Number.isFinite(n) ||
@@ -124,7 +128,7 @@ function checkVal(v) {
       "Perpetual growth must exceed −100% and be below WACC. Success and retention rates must be 0% to 100%. Enter a customer life of 1 to 50 whole years.",
     );
 }
-function editVal(showGates=false) {
+function editVal(showGates=false, anchor="") {
   const el = $("valuationDialog"),
     input = (k) =>
       '<input type="number" aria-label="' +
@@ -136,7 +140,7 @@ function editVal(showGates=false) {
       '">';
   el.innerHTML =
     '<form><div class="row"><h2>Valuation inputs (JPY m)</h2><button type="button" onclick="this.closest(\'dialog\').close()">Close</button></div><p class="muted">Use “Edit assumptions” to change cash, existing customers, round size, target multiple or dilution. Annual models use year-end cash flows.</p>' +
-    '<div id="gateForm">'+gateInputs(valuation)+'</div>'+
+    '<div id="gateForm">'+gateInputs(valuation)+'</div>'+scenarioInputs(valuation)+evidenceInputs(valuation)+
     vGroups
       .map(
         ([t, fields]) =>
@@ -169,7 +173,7 @@ function editVal(showGates=false) {
     e.preventDefault();
     let v = {...valuation};
     for (let [k, n] of new FormData(e.target))
-      v[k] = k === "basis" ? n : Number(n);
+      v[k] = k === "basis" || scTextKeys.includes(k) ? n : Number(n);
     try {
       checkVal(v);
       valuation = v;
@@ -183,9 +187,11 @@ function editVal(showGates=false) {
   el.showModal();
   el.scrollTop = 0;
   if(showGates===true)$("gateForm").scrollIntoView({block:"nearest"});
+  else if(anchor&&$(anchor))$(anchor).scrollIntoView({block:"nearest"});
 }
 function valueAt(j, x, y, v = valuation, b = a) {
   if(j===4)return gateValue(v,b,x,y);
+  if(j===5)return scenarioValue(v,b,x,y);
   const bridge = b.cash - v.debt;
   if (j === 0) {
     if (x <= y || y <= -100) return null;
@@ -249,6 +255,7 @@ function gridFor(j) {
       factor(a.target),
     ],
     ["Discount rate (%)","Change in conditional pass rates (pp)",rate(v.sgRate),[-10,-5,0,5,10]],
+    ["Target MOIC (×)","Change in Bull probability (pp), offset pro rata against Bear and Base",factor(a.target),[-10,-5,0,5,10]],
   ][j];
   const data = ys.map((y) => xs.map((x) => valueAt(j, x, y))),
     vals = data.flat().filter((n) => n !== null);
@@ -281,6 +288,7 @@ function valuationPage(pageNum) {
     "Exit equity value equals the median EV/revenue multiple of three peers times exit-year revenue, less exit net debt, with a floor of zero. Multiply by the fraction of ownership retained after dilution, divide by target MOIC and subtract the round size. This calculation is independent of the exit value in Investment returns.",
   ];
   desc.push("At each stage, compare the cost of continuing with discounted outcomes conditional on passing or failing. Stop if continuation destroys value. The sensitivity grid shifts all conditional pass rates by the same number of percentage points, capped at 0% and 100%.");
+  desc.push("Three exit cases (Bear, Base, Bull), each with its own exit-year revenue and EV/revenue multiple, are weighted by the probabilities you set. Post-money = Σ probability × max(0, revenue × multiple − exit net debt) × (1 − dilution) ÷ target MOIC; pre-money subtracts the round size once. The grid varies target MOIC and shifts Bull probability, rescaling Bear and Base pro rata. The Simulation tab runs the same inputs as ranges.");
   const bottom =
     "<details><summary>Formulas, adjustments and scope</summary><p>The DCF models add pre-round cash of " +
     fmt(a.cash) +
@@ -289,6 +297,7 @@ function valuationPage(pageNum) {
     ". Negative values indicate potential funding needs. The weighted estimate sums each base valuation times its assigned weight. Weights express judgment about model relevance, not independent probabilities of success. Do not count the same risk twice.</p>" +
     desc.map((d, i) => "<p><b>" + methods[i] + "</b>: " + d + "</p>").join("") +
     "</details>";
+  if (pageNum === 6) return typeof simulationPage === "function" ? simulationPage() : "";
   if (pageNum === 5) {
     let g = gs[focusMethod];
     return (
@@ -340,11 +349,13 @@ function valuationPage(pageNum) {
       "</p>" +
       notes +
       "</article>" +
-      (focusMethod===4?gateBreakdown(v,a):"")+bottom
+      (focusMethod===4?gateBreakdown(v,a):"")+(focusMethod===5?scenarioBreakdown(v,a):"")+bottom
     );
   }
-  const low = Math.min(a.pre, ...gs.map((g) => g.min)),
-    high = Math.max(a.pre, ...gs.map((g) => g.max)),
+  const off = (i) => (i === 4 && gatesUnset(v)) || (i === 5 && scUnset(v)),
+    liveGs = gs.filter((_, i) => !off(i)),
+    low = Math.min(a.pre, ...liveGs.map((g) => g.min)),
+    high = Math.max(a.pre, ...liveGs.map((g) => g.max)),
     pad = (high - low || 1) * 0.06,
     start = low - pad,
     width = high - low + 2 * pad,
@@ -361,7 +372,9 @@ function valuationPage(pageNum) {
     gs
       .map(
         (g, i) =>
-          '<div class="fb"><button class="plain" style="text-align:left;color:' +
+          off(i)
+            ? '<div class="fb"><button class="plain" style="text-align:left;color:' + palette[i] + '" onclick="focusMethod=' + i + ';page=5;render()">' + methods[i] + ' ↗</button><div class="track"><small>Not set. Enter inputs to include this method.</small></div><strong>—</strong></div>'
+            : '<div class="fb"><button class="plain" style="text-align:left;color:' +
           palette[i] +
           '" onclick="focusMethod=' +
           i +
@@ -390,7 +403,7 @@ function valuationPage(pageNum) {
     table(
       "Valuation comparison (JPY m)",
       ["Method", "Low", "Base", "High", "Base − proposed"],
-      gs.map((g, i) => [
+      gs.map((g, i) => off(i) ? [methods[i], "Not set", "Not set", "Not set", "—"] : [
         methods[i],
         f(g.min),
         f(g.base),
@@ -398,9 +411,9 @@ function valuationPage(pageNum) {
         f(g.base - a.pre),
       ]),
     ) +
-    gateBreakdown(v,a)+
+    gateBreakdown(v,a)+scenarioBreakdown(v,a)+evidencePanel(v)+(typeof referencePanel==="function"?referencePanel():"")+
     "<article><h2>Investment considerations</h2><p>Methods with a base case above the proposed valuation: " +
-    (methods.filter((_, i) => gs[i].base > a.pre).join(", ") || "none") +
+    (methods.filter((_, i) => !off(i) && gs[i].base > a.pre).join(", ") || "none") +
     ". Which assumptions does the evidence support: recurring revenue, one-time payments on success or peer revenue multiples?</p></article>" +
     bottom
   );

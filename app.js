@@ -35,7 +35,7 @@ let page = 0,
   chart;
 const names = ["Downside", "Base", "Upside"],
   colors = ["#dd8143", "#285bd8", "#0b9c87"],
-  tabs = ["Overview", "Business DD", "Financial DD", "Returns", "Valuation", "Sensitivity"];
+  tabs = ["Overview", "Business DD", "Financial DD", "Returns", "Valuation", "Sensitivity", "Simulation"];
 const labels = {
   name: "Deal name",
   stage: "Stage",
@@ -206,6 +206,7 @@ function render() {
   $("scenario").hidden = page >= 4;
   if (page >= 4) {
     $("view").innerHTML = valuationPage(page);
+    if (page === 6 && typeof drawSimulation === "function") drawSimulation();
     return;
   }
   const be =
