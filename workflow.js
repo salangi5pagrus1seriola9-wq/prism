@@ -104,7 +104,8 @@ function startCase() {
 function snapshot() {
   stash();
   const x = active(),
-    m = calc(a, x.scenario);
+    R = retDeal(a, x.ready ? valuation : null),
+    m = calc(R, x.scenario);
   const results = {
     "Post-round cash": a.cash + a.raise,
     "Months to milestone": m.gate,
@@ -120,6 +121,8 @@ function snapshot() {
     "MOIC": m.moic,
     "IRR (%)": m.irr,
     "Required exit equity value": m.required,
+    "Exit equity value used": R.exit,
+    "Exit value source": R.exitSource,
   };
   if (x.ready)
     methods.forEach((t, i) => {

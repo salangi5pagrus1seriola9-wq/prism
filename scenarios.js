@@ -6,6 +6,7 @@ const scBlank = {
   scMult1: 0, scMult2: 0, scMult3: 0,
   scTrig1: "", scTrig2: "", scTrig3: "",
   mcDilLo: 0, mcDilHi: 0,
+  exitLink: 1,
 };
 const scDemo = {
   scP1: 40, scP2: 40, scP3: 20,
@@ -15,12 +16,14 @@ const scDemo = {
   scTrig2: "Reimbursement secured; steady adoption in the first regions.",
   scTrig3: "Standard-of-care adoption plus an overseas distribution partner.",
   mcDilLo: 25, mcDilHi: 50,
+  exitLink: 1,
 };
 const scNames = ["Bear", "Base", "Bull"];
 const scTextKeys = ["scTrig1", "scTrig2", "scTrig3"];
 const scLabels = {
   mcDilLo: "Future dilution, low case (%)",
   mcDilHi: "Future dilution, high case (%)",
+  exitLink: "Exit equity value for returns (1 = from scenarios, 0 = manual)",
 };
 for (const i of [1, 2, 3]) {
   const n = scNames[i - 1];
@@ -40,6 +43,10 @@ function checkScenarios(v) {
       continue;
     }
     const n = v[key];
+    if (key === "exitLink") {
+      if (n !== 0 && n !== 1) throw Error("Choose where the exit equity value for returns comes from.");
+      continue;
+    }
     if (!Number.isFinite(n) || n < 0 || n > 1e9)
       throw Error(scLabels[key] + ": enter a number between 0 and 1 billion.");
     if ((key.startsWith("scP") || key.startsWith("mcDil")) && n > 100)
@@ -97,6 +104,39 @@ function scBreakEvenBull(v, b) {
   if (Math.abs(e2 - ebar) < 1e-9) return null;
   return ((b.pre + b.raise) / k - ebar) / (e2 - ebar);
 }
+// Probability-weighted exit equity value (whole company, before our dilution), or null.
+function scExpectedExit(v) {
+  if (scUnset(v)) return null;
+  const p = scProbs(v);
+  return p.reduce((s, pi, i) => s + pi * scExit(v, i), 0);
+}
+// Deal inputs used by the cash model and returns: the exit equity value comes from the
+// scenarios when linked and configured, otherwise from the manual deal input.
+function retDeal(b = a, v = valuation) {
+  const linked = v && v.exitLink === 1 ? scExpectedExit(v) : null;
+  return linked === null
+    ? { ...b, exitSource: v && v.exitLink === 1 ? "Manual input (scenarios not set)" : "Manual input" }
+    : { ...b, exit: linked, exitSource: "Scenario-weighted VC, probability-weighted" };
+}
+function scenarioReturns(b) {
+  const v = valuation;
+  if (scUnset(v)) return "";
+  const post = b.pre + b.raise,
+    share = post > 0 ? (b.check / post) * (1 - b.dilution / 100) : 0,
+    p = scProbs(v),
+    row = (label, prob, exit) => {
+      const proceeds = exit * share,
+        moic = b.check > 0 ? proceeds / b.check : null,
+        irr = moic !== null && moic >= 0 && b.years > 0 ? (Math.pow(moic, 1 / b.years) - 1) * 100 : null;
+      return [label, prob, f(exit), f(proceeds), f(moic) + "×", irr === null ? "N/A" : f(irr) + "%"];
+    };
+  const rows = [0, 1, 2].map((i) => row(scNames[i], f(p[i] * 100) + "%", scExit(v, i)));
+  rows.push(row("<b>Probability-weighted</b>", "100%", scExpectedExit(v)));
+  return (
+    table("Returns by exit scenario (JPY m)", ["Case", "Probability", "Exit equity value", "Our proceeds", "MOIC", "IRR"], rows, 3) +
+    '<article><small>Ownership at exit: ' + f(share * 100) + "%, the same in every case. The probability-weighted MOIC is the average of the case MOICs. Its IRR is the annual return on that average, which differs from averaging the case IRRs. Check the Bear row for the loss case. Exit value source for the rest of the dashboard: " + esc(b.exitSource) + ".</small></article>"
+  );
+}
 function scenarioInputs(v) {
   const num = (k, extra = "") =>
     '<input type="number" step="any" min="0" required name="' + k + '" aria-label="' + scLabels[k] + '" value="' + Number(v[k]) + '"' + extra + ">";
@@ -111,7 +151,7 @@ function scenarioInputs(v) {
       .join("") +
     '</table></div><div class="fields"><label>' + scLabels.mcDilLo + num("mcDilLo", ' max="100"') +
     "</label><label>" + scLabels.mcDilHi + num("mcDilHi", ' max="100"') +
-    '</label></div><p class="muted">Dilution range is used only by the Monte Carlo simulation. Leave both at 0% to keep dilution fixed at the value in the deal inputs.</p></div>'
+    '</label><label>Exit equity value for returns<select name="exitLink" aria-label="Exit equity value for returns"><option value="1"' + (v.exitLink === 1 ? " selected" : "") + '>From scenarios (probability-weighted)</option><option value="0"' + (v.exitLink === 0 ? " selected" : "") + '>Manual (deal inputs)</option></select></label></div><p class="muted">When linked, Returns, MOIC and IRR use the probability-weighted exit equity value above instead of the manual value in the deal inputs. Dilution range is used only by the Monte Carlo simulation. Leave both at 0% to keep dilution fixed at the value in the deal inputs.</p></div>'
   );
 }
 // Breakdown table shown under the Sensitivity grid and on the Valuation tab.

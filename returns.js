@@ -51,7 +51,7 @@ function exitTables(a) {
       "Exit equity value",
       f(a.exit),
       "JPY m",
-      "Ownership at exit: " + f(100 * (a.check / post) * (1 - a.dilution / 100)) + "%",
+      "Ownership at exit: " + f(100 * (a.check / post) * (1 - a.dilution / 100)) + "% · " + esc(a.exitSource || "Manual input"),
     ) +
     metric("Exit proceeds", f(recovery), "JPY m", "Includes invested capital") +
     metric(

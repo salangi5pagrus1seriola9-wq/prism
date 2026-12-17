@@ -90,6 +90,11 @@ function edit() {
       );
     })
     .join("");
+  const R = retDeal();
+  if (R.exit !== a.exit || valuation.exitLink === 1) {
+    const box = $("fields").querySelector('input[name="exit"]');
+    if (box) box.insertAdjacentHTML("afterend", '<small>' + (R.exit !== a.exit ? "Not used: returns take " + fmt(R.exit) + " from Scenario-weighted VC. Switch to manual under Valuation inputs to use this value." : "Used because scenarios are not set. Once you set them, returns switch to the probability-weighted exit value.") + "</small>");
+  }
   $("editor").showModal();
 }
 function validate(b) {
@@ -182,7 +187,8 @@ function render() {
   chart=null;
   if (workflow()) return;
   const idx = Number($("scenario").value) + 1,
-    all = [-1, 0, 1].map((s) => calc(a, s)),
+    R = retDeal(),
+    all = [-1, 0, 1].map((s) => calc(R, s)),
     m = all[idx],
     gate = esc(a.event),
     loss = (x) => Math.max(0, -Math.min(...x.balances)),
@@ -243,7 +249,8 @@ function render() {
         "× MOIC requires an exit equity value of " +
         fmt(m.required) +
         ", versus our estimate of " +
-        fmt(a.exit) +
+        fmt(R.exit) +
+        " (" + esc(R.exitSource) + ")" +
         ". Which buyers could pay the required price?",
     ],
   ];
@@ -452,11 +459,11 @@ function render() {
             .map((v) => "Dilution: " + f(v) + "%"),
         ],
         [0.5, 0.75, 1, 1.25, 1.5, 2].map((k) => [
-          f(a.exit * k),
+          f(R.exit * k),
           ...[0, a.dilution / 2, a.dilution, (100 + a.dilution) / 2]
             .filter((v, i, ar) => ar.indexOf(v) === i)
             .map(
-              (v) => f((a.exit * k * share * (1 - v / 100)) / a.check) + "×",
+              (v) => f((R.exit * k * share * (1 - v / 100)) / a.check) + "×",
             ),
         ]),
         2,
@@ -473,7 +480,7 @@ function render() {
   }
   $("view").innerHTML = html;
   if (page === 3) {
-    $("view").firstElementChild.insertAdjacentHTML("afterend", exitTables(a));
+    $("view").firstElementChild.insertAdjacentHTML("afterend", exitTables(R) + scenarioReturns(R));
     return;
   }
   chart = new Chart($("graph"), {
